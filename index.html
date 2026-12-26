@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tres pistas · Para Aiken</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --surface: #141822;
+      --surface-2: #1b2130;
+      --text: #eeeae2;
+      --muted: #a6aec0;
+      --accent: #d4b678;
+      --accent-soft: rgba(212, 182, 120, 0.16);
+      --ok: #8fd3b6;
+      --border: rgba(238, 234, 226, 0.14);
+    }
+
+    body.parchment {
+      --bg: #f4efe6;
+      --surface: #fbf8f2;
+      --surface-2: #efe7d8;
+      --text: #221f1b;
+      --muted: #5d574e;
+      --accent: #7e5d2a;
+      --accent-soft: rgba(126, 93, 42, 0.14);
+      --ok: #2d6a4f;
+      --border: rgba(34, 31, 27, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.72;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      font-weight: normal;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    button, input {
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
+
+    .stars-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .stars {
+      display: flex;
+      gap: 12px;
+      font-size: 1.8rem;
+    }
+
+    .star {
+      color: var(--muted);
+      opacity: 0.35;
+      transition: transform 0.35s ease, color 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    .star.lit {
+      color: var(--accent);
+      opacity: 1;
+      transform: scale(1.14);
+      filter: drop-shadow(0 0 10px rgba(212, 182, 120, 0.55));
+    }
+
+    .clue-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .clue-card.solved {
+      border-color: var(--ok);
+    }
+
+    .clue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .clue-card.solved .badge {
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 7px 13px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .chip.used {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1 1 240px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.92rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+
+    .feedback.ok { color: var(--ok); }
+
+    .proposal {
+      display: none;
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      padding: 34px 26px;
+      text-align: center;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .proposal.open { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .rings-svg {
+      width: 220px;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto 18px;
+      display: block;
+    }
+
+    .ring-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      stroke-dasharray: 280;
+      stroke-dashoffset: 280;
+      transition: stroke-dashoffset 1.4s ease;
+    }
+
+    .proposal.open .ring-path { stroke-dashoffset: 0; }
+
+    .proposal h2 {
+      margin: 0 0 16px;
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      font-weight: normal;
+      font-style: italic;
+    }
+
+    .letter {
+      max-width: 600px;
+      margin: 0 auto 24px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .question {
+      font-size: clamp(1.25rem, 2.6vw, 1.65rem);
+      color: var(--accent);
+      margin: 22px 0 24px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
+    }
+
+    .btn-yes {
+      background: var(--accent);
+      color: #12100c;
+      border-color: var(--accent);
+      font-weight: 600;
+      padding: 11px 22px;
+    }
+
+    .final-note {
+      display: none;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .final-note.show { display: block; }
+
+    .italy {
+      margin-top: 10px;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Tres pistas para tu órbita</h1>
+        <p class="subtitle">Arma cada frase, digítala y enciende las tres estrellas</p>
+      </div>
+      <button id="themeBtn" type="button">Pergamino suave</button>
+    </header>
+
+    <section class="stars-bar" aria-live="polite">
+      <div class="stars" id="starsRow">
+        <span class="star" data-star="0">★</span>
+        <span class="star" data-star="1">★</span>
+        <span class="star" data-star="2">★</span>
+      </div>
+      <span class="subtitle" id="starsStatus">0 de 3 estrellas encendidas</span>
+    </section>
+
+    <main id="cluesContainer"></main>
+
+    <section class="proposal" id="proposal">
+      <svg class="rings-svg" viewBox="0 0 240 120" aria-label="Anillos enlazados">
+        <circle class="ring-path" cx="94" cy="62" r="40" />
+        <circle class="ring-path" cx="146" cy="62" r="40" style="transition-delay: 0.35s;" />
+        <polygon points="146,14 150,22 158,22 152,27 154,35 146,30 138,35 140,27 134,22 142,22" fill="var(--accent)" />
+      </svg>
+
+      <h2>Aiken, mi constelación</h2>
+
+      <div class="letter">
+        <p>
+          Cuando te entregué el diccionario quise que vieras cómo habitas cada palabra que escribo; pero estas tres estrellas no eran solo un juego de tinta. Era la forma de pedirte que miraras más allá del margen y te quedaras conmigo en el capítulo que sigue.
+        </p>
+        <p>
+          Me gusta tu calma, tu criterio, la manera en que sostienes lo que importa sin ruido y cómo haces que hasta la distancia tenga sentido cuando pienso en nuestro futuro.
+        </p>
+      </div>
+
+      <p class="question">¿Quieres ser mi esposa?</p>
+
+      <div class="actions">
+        <button class="btn-yes" id="yesBtn" type="button">Sí, quiero</button>
+        <button id="laterBtn" type="button">Guardar este instante</button>
+      </div>
+
+      <div class="final-note" id="finalNote">
+        <p id="finalText"></p>
+        <div class="italy">Nos vemos en Italia.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const clues = [
+      {
+        num: "Pista I",
+        prompt: "Arma la primera frase con los fragmentos y escríbela abajo:",
+        chips: ["no es casualidad", "mi órbita", "eres", "cada noche"],
+        target: "eres mi órbita cada noche",
+        hint: "Empieza con «eres mi órbita...»"
+      },
+      {
+        num: "Pista II",
+        prompt: "Arma la segunda frase para encender la segunda estrella:",
+        chips: ["el hogar", "tu voz", "es", "que busqué"],
+        target: "tu voz es el hogar que busqué",
+        hint: "Habla de lo que encuentras al escucharla."
+      },
+      {
+        num: "Pista III",
+        prompt: "Arma la última frase para abrir el umbral:",
+        chips: ["contigo", "quiero", "escribir", "todo"],
+        target: "quiero escribir todo contigo",
+        hint: "Termina con la palabra «contigo»."
+      }
+    ];
+
+    const solved = [false, false, false];
+    const container = document.getElementById("cluesContainer");
+    const proposal = document.getElementById("proposal");
+    const starsStatus = document.getElementById("starsStatus");
+
+    const normalize = (s) =>
+      s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+
+    function updateStars() {
+      const count = solved.filter(Boolean).length;
+      document.querySelectorAll(".star").forEach((el, idx) => {
+        el.classList.toggle("lit", solved[idx]);
+      });
+      starsStatus.textContent = `${count} de 3 estrellas encendidas`;
+      if (count === 3) {
+        proposal.classList.add("open");
+        proposal.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    clues.forEach((clue, idx) => {
+      const card = document.createElement("article");
+      card.className = "clue-card";
+      card.innerHTML = `
+        <div class="clue-head">
+          <span>${clue.num}</span>
+          <span class="badge" id="badge-${idx}">Pendiente</span>
+        </div>
+        <p class="subtitle" style="margin:0 0 8px;">${clue.prompt}</p>
+        <div class="chips" id="chips-${idx}"></div>
+        <div class="input-row">
+          <input type="text" id="input-${idx}" placeholder="Digita aquí la pista..." autocomplete="off" />
+          <button type="button" id="check-${idx}">Encender estrella</button>
+          <button type="button" id="hintBtn-${idx}">Pista</button>
+        </div>
+        <div class="feedback" id="fb-${idx}"></div>
+      `;
+      container.appendChild(card);
+
+      const chipsEl = card.querySelector(`#chips-${idx}`);
+      const inputEl = card.querySelector(`#input-${idx}`);
+      const fbEl = card.querySelector(`#fb-${idx}`);
+      const badgeEl = card.querySelector(`#badge-${idx}`);
+
+      clue.chips.forEach((word) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = word;
+        btn.onclick = () => {
+          btn.classList.toggle("used");
+          const selected = [...chipsEl.querySelectorAll(".chip.used")].map((b) => b.textContent);
+          inputEl.value = selected.join(" ");
+        };
+        chipsEl.appendChild(btn);
+      });
+
+      const verify = () => {
+        const typed = normalize(inputEl.value);
+        const expected = normalize(clue.target);
+        if (typed === expected || (typed.length >= 10 && expected.includes(typed) && typed.split(" ").length >= 4)) {
+          solved[idx] = true;
+          card.classList.add("solved");
+          badgeEl.textContent = "Estrella encendida";
+          fbEl.textContent = `Listo: «${clue.target}».`;
+          fbEl.className = "feedback ok";
+          updateStars();
+        } else {
+          fbEl.textContent = "Aún no coincide del todo; arma los fragmentos o revisa la escritura.";
+          fbEl.className = "feedback";
+        }
+      };
+
+      card.querySelector(`#check-${idx}`).onclick = verify;
+      inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); });
+      card.querySelector(`#hintBtn-${idx}`).onclick = () => {
+        fbEl.textContent = clue.hint;
+        fbEl.className = "feedback";
+      };
+    });
+
+    const finalNote = document.getElementById("finalNote");
+    const finalText = document.getElementById("finalText");
+
+    document.getElementById("yesBtn").onclick = () => {
+      finalText.textContent = "Guardaste este sí en el cielo. Gracias por hacer que cada página valga la pena.";
+      finalNote.classList.add("show");
+    };
+
+    document.getElementById("laterBtn").onclick = () => {
+      finalText.textContent = "Sin prisa ni presión: esta página queda abierta para cuando quieras volver a leerla.";
+      finalNote.classList.add("show");
+    };
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.onclick = () => {
+      document.body.classList.toggle("parchment");
+      themeBtn.textContent = document.body.classList.contains("parchment")
+        ? "Oscuro nocturno"
+        : "Pergamino suave";
+    };
+
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+
+    function resizeSky() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function drawSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isParchment = document.body.classList.contains("parchment");
+      stars.forEach((s) => {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = isParchment
+          ? `rgba(126, 93, 42, ${s.a * 0.35})`
+          : `rgba(238, 234, 226, ${s.a})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(drawSky);
+    }
+
+    window.addEventListener("resize", resizeSky);
+    resizeSky();
+    drawSky();
+  </script>
+</body>
+</html>
