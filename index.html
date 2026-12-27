@@ -377,21 +377,21 @@
       {
         num: "Pista I",
         prompt: "Arma la primera frase con los fragmentos y escríbela abajo:",
-        chips: ["no es casualidad", "mi órbita", "eres", "cada noche"],
+        chips: ["cada noche", "eres", "mi órbita"],
         target: "eres mi órbita cada noche",
         hint: "Empieza con «eres mi órbita...»"
       },
       {
         num: "Pista II",
         prompt: "Arma la segunda frase para encender la segunda estrella:",
-        chips: ["el hogar", "tu voz", "es", "que busqué"],
+        chips: ["que busqué", "el hogar", "tu voz", "es"],
         target: "tu voz es el hogar que busqué",
         hint: "Habla de lo que encuentras al escucharla."
       },
       {
         num: "Pista III",
         prompt: "Arma la última frase para abrir el umbral:",
-        chips: ["contigo", "quiero", "escribir", "todo"],
+        chips: ["todo", "contigo", "quiero", "escribir"],
         target: "quiero escribir todo contigo",
         hint: "Termina con la palabra «contigo»."
       }
@@ -403,7 +403,13 @@
     const starsStatus = document.getElementById("starsStatus");
 
     const normalize = (s) =>
-      s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+      s
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
     function updateStars() {
       const count = solved.filter(Boolean).length;
@@ -430,6 +436,7 @@
         <div class="input-row">
           <input type="text" id="input-${idx}" placeholder="Digita aquí la pista..." autocomplete="off" />
           <button type="button" id="check-${idx}">Encender estrella</button>
+          <button type="button" id="clear-${idx}">Limpiar</button>
           <button type="button" id="hintBtn-${idx}">Pista</button>
         </div>
         <div class="feedback" id="fb-${idx}"></div>
@@ -440,6 +447,7 @@
       const inputEl = card.querySelector(`#input-${idx}`);
       const fbEl = card.querySelector(`#fb-${idx}`);
       const badgeEl = card.querySelector(`#badge-${idx}`);
+      const selectedOrder = [];
 
       clue.chips.forEach((word) => {
         const btn = document.createElement("button");
@@ -447,9 +455,14 @@
         btn.className = "chip";
         btn.textContent = word;
         btn.onclick = () => {
-          btn.classList.toggle("used");
-          const selected = [...chipsEl.querySelectorAll(".chip.used")].map((b) => b.textContent);
-          inputEl.value = selected.join(" ");
+          const isUsed = btn.classList.toggle("used");
+          if (isUsed) {
+            selectedOrder.push(word);
+          } else {
+            const i = selectedOrder.indexOf(word);
+            if (i > -1) selectedOrder.splice(i, 1);
+          }
+          inputEl.value = selectedOrder.join(" ");
         };
         chipsEl.appendChild(btn);
       });
@@ -457,7 +470,11 @@
       const verify = () => {
         const typed = normalize(inputEl.value);
         const expected = normalize(clue.target);
-        if (typed === expected || (typed.length >= 10 && expected.includes(typed) && typed.split(" ").length >= 4)) {
+        const expectedWords = expected.split(" ");
+        const matchedWords = expectedWords.filter((w) => typed.includes(w)).length;
+        const threshold = Math.max(2, Math.ceil(expectedWords.length * 0.75));
+
+        if (typed === expected || matchedWords >= threshold) {
           solved[idx] = true;
           card.classList.add("solved");
           badgeEl.textContent = "Estrella encendida";
@@ -465,12 +482,19 @@
           fbEl.className = "feedback ok";
           updateStars();
         } else {
-          fbEl.textContent = "Aún no coincide del todo; arma los fragmentos o revisa la escritura.";
+          fbEl.textContent = `Revisa la frase. Pista: ${clue.hint}`;
           fbEl.className = "feedback";
         }
       };
 
       card.querySelector(`#check-${idx}`).onclick = verify;
+      card.querySelector(`#clear-${idx}`).onclick = () => {
+        selectedOrder.length = 0;
+        chipsEl.querySelectorAll(".chip.used").forEach((b) => b.classList.remove("used"));
+        inputEl.value = "";
+        fbEl.textContent = "";
+        fbEl.className = "feedback";
+      };
       inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") verify(); });
       card.querySelector(`#hintBtn-${idx}`).onclick = () => {
         fbEl.textContent = clue.hint;
